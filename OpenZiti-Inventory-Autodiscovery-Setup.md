@@ -30,7 +30,7 @@ Needed Conventions:
   must have `Dial` permissions to the Openziti service. This is 
   accomplished through a `service-policy` in OpenZiti.
 * The `comunity.openziti.connect_autodiscover` plugin should be *last*
-  in the list of `enabled_plugins` in the `[inventory]` secion of the
+  in the list of `enabled_plugins` in the `[inventory]` section of the
   `ansible.cfg`
 * The magic string `openziti_connection_autodiscover` must be in the 
   list of `inventory` sources defined in the `[defaults]` section
@@ -138,6 +138,6 @@ Example (only relevant fields):
 }
 ```
 
-When the `community.openziti.*` connection plugins load, and the `ziti_connection_dial_service` varaible is defined, the plugin will intantiate a `ZitiContext` using the `ziti-sdk-py` library. This socket is then used for the connection to the target by leveragin OpenZiti `addressable terminators`. In order to accomplish this with minimal configuration, the connection plugins set the `remote_addr` option to something that is always resolvable, like `0.0.0.1`, so that hostname resolution need not be congruent. Alternatively, connections to `inventory_hostname`s which happen to be OpenZiti `intercept addresses` are still intercepted normally. 
+When the `community.openziti.*` connection plugins load, and the `ziti_connection_dial_service` varaible is defined, the plugin will instantiate a `ZitiContext` using the `ziti-sdk-py` library. This socket is then used for the connection to the target by leveraging OpenZiti `addressable terminators`. In order to accomplish this with minimal configuration, the connection plugins set the `remote_addr` option to something that is always resolvable, like `0.0.0.1`, so that hostname resolution need not be congruent. Alternatively, connections to `inventory_hostname`s which happen to be OpenZiti `intercept addresses` are still intercepted normally. 
 
 Generally, the connection plugin classes utilize monkeypatched versions of the original connection plugins, which extend their functionality to hold some needed state, and operate over the Ziti socket for transport. This is a deliberate choice, so that all normal configurations for these plugins continue to work without modification or duplication.
