@@ -55,5 +55,14 @@ ziti edge create service-policy ansible-ssh-bind Bind --identity-roles '#ansible
 ziti edge create service-policy ansible-ssh-dial Dial --identity-roles '#ansibleControllers' --service-roles '#ansibleSSH' --semantic AllOf
 ```
 7) Define `identities` for each ansible target to match the `inventory_hostname` in ansible
+```bash
+ziti edge create identity service "ansible-target-1" --role-attributes "ansibleTargets"
+ziti edge create identity service "ansible-target-2" --role-attributes "ansibleTargets"
+...
+```
 8) Define `identities` for each ansible controller
-
+```bash
+ziti edge create identity device "ansible-controller-1" --role-attributes "ansibleControllers"
+ziti edge create identity device "ansible-controller-2" --role-attributes "ansibleControllers"
+...
+```
