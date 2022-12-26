@@ -63,7 +63,7 @@ Needed Object Definitions:
 
 2) Concrete `config` object from above:
 
-Sample name: `sample-impl-ansible-target-discovery.v1`
+Sample name: `impl-ansible-target-discovery.v1`
 
 ```json
 {
