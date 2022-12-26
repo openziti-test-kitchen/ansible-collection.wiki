@@ -66,3 +66,109 @@ ziti edge create identity device "ansible-controller-1" --role-attributes "ansib
 ziti edge create identity device "ansible-controller-2" --role-attributes "ansibleControllers"
 ...
 ```
+Quickstart Script:
+==================
+
+You can use the following quickstart script to get started. It defaults to the conventions listed above, however, you can override object names via the environment as follows:
+
+```bash
+export ANSIBLE_SERVICE_NAME='my-service-name'
+```
+
+Note: For now, you have to create your identities separately (steps #7 and #8).
+
+```bash
+#!/usr/bin/env bash
+set -o xtrace
+set -o nounset
+set -o errexit
+set -o pipefail
+shopt -s expand_aliases
+alias ziti='/opt/netfoundry/ziti/ziti'
+
+: "${ANSIBLE_TARGET_DISCOVERY_V1_CONFIG_NAME:=ansible-ssh-ansible-target-discovery.v1}"
+: "${HOST_V1_CONFIG_NAME:=ansible-ssh-host.v1}"
+: "${ANSIBLE_SERVICE_NAME:=ansible-ssh}"
+: "${ANSIBLE_SERVICE_ROLE_ATTRIBUTE:=ansibleSSH}"
+: "${ANSIBLE_TARGET_IDENTITY_ROLE_ATTRIBUTE:=#ansibleTargets}"
+: "${ANSIBLE_CONTROLLER_IDENTITY_ROLE_ATTRIBUTE:=#ansibleControllers}"
+
+ANSIBLE_TARGET_DISCOVERY_V1_SCHEMA=$(cat <<'EOF'
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "connection_plugin": {
+      "type": "string",
+      "enum": ["paramiko", "libssh"]
+    }
+  },
+  "required": [
+    "connection_plugin"
+  ]
+}
+EOF
+)
+
+ANSIBLE_TARGET_DISCOVERY_V1_IMPL=$(cat <<EOF
+{
+  "connection_plugin": "paramiko"
+}
+EOF
+)
+
+HOST_V1_IMPL=$(cat <<EOF
+{
+  "address": "localhost",
+  "port": 22,
+  "protocol": "tcp",
+  "listenOptions": {
+  	"bindUsingEdgeIdentity": true
+   }
+}
+EOF
+)
+
+declare -a configs
+
+# 1. Define ansible-target-discovery.v1 config-type:
+ziti edge create config-type \
+	'ansible-target-discovery.v1'\
+	"$ANSIBLE_TARGET_DISCOVERY_V1_SCHEMA"
+
+# 2. Define ansible-ssh-ansible-target-discovery.v1 config:
+configs+=($(ziti edge create config \
+	   "$ANSIBLE_TARGET_DISCOVERY_V1_CONFIG_NAME" \
+	   'ansible-target-discovery.v1' \
+	   "$ANSIBLE_TARGET_DISCOVERY_V1_IMPL" \
+	   --output-json | jq -r '.data.id'))
+
+# 3. Define ansible-ssh-host.v1 config:
+configs+=($(ziti edge create config \
+	   "$HOST_V1_CONFIG_NAME" \
+	   'host.v1' \
+	   "$HOST_V1_IMPL" \
+	   --output-json | jq -r '.data.id'))
+
+# 4. Define ansible-ssh service
+ziti edge create service \
+	--configs "$(IFS=,; echo "${configs[*]}")" \
+	--role-attributes "$ANSIBLE_SERVICE_ROLE_ATTRIBUTE" \
+	--terminator-strategy "smartrouting" \
+	"$ANSIBLE_SERVICE_NAME"
+
+# 5. Define ansible-ssh-bind service-policy:
+ziti edge create service-policy \
+	"${ANSIBLE_SERVICE_NAME}-bind" \
+	"Bind" \
+	--identity-roles "$ANSIBLE_TARGET_IDENTITY_ROLE_ATTRIBUTE" \
+	--service-roles "#$ANSIBLE_SERVICE_ROLE_ATTRIBUTE" \
+	--semantic "AllOf"
+# 6. Define ansible-ssh-dial service-policy:
+ziti edge create service-policy \
+	"${ANSIBLE_SERVICE_NAME}-dial" \
+	"Dial" \
+	--identity-roles "$ANSIBLE_CONTROLLER_IDENTITY_ROLE_ATTRIBUTE" \
+	--service-roles "#$ANSIBLE_SERVICE_ROLE_ATTRIBUTE" \
+	--semantic "AllOf"
+```
