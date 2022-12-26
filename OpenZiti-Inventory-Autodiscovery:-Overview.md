@@ -127,12 +127,12 @@ Example (only relevant fields):
 
 ```json
 {
-  "sample-target-1": {
+  "ansible-target-1": {
     "ansible_connection": "community.openziti.paramiko",
     "ziti_connection_dial_service": {
       "ziti_connection_identity_file": "./identities/site-0-ansible-admin-identity.json",
       "ziti_connection_service": "ansible-ssh",
-      "ziti_connection_service_terminator": "sample-target-1"
+      "ziti_connection_service_terminator": "ansible-target-1"
     }
   }
 }
