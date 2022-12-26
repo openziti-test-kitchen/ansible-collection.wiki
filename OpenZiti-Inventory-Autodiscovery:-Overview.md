@@ -112,7 +112,7 @@ ziti_log_level = 0
 Setup Guides:
 -------------
 
-* Setup via `ziti` cli
+* [[OpenZiti Inventory Autodiscovery: ziti cli setup guide]]
 
 Additional Information (Advanced):
 ----------------------------------
