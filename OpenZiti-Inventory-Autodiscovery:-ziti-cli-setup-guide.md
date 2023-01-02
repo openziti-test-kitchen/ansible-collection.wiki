@@ -90,8 +90,8 @@ alias ziti='/opt/netfoundry/ziti/ziti'
 : "${HOST_V1_CONFIG_NAME:=ansible-ssh-host.v1}"
 : "${ANSIBLE_SERVICE_NAME:=ansible-ssh}"
 : "${ANSIBLE_SERVICE_ROLE_ATTRIBUTE:=ansibleSSH}"
-: "${ANSIBLE_TARGET_IDENTITY_ROLE_ATTRIBUTE:=#ansibleTargets}"
-: "${ANSIBLE_CONTROLLER_IDENTITY_ROLE_ATTRIBUTE:=#ansibleControllers}"
+: "${ANSIBLE_TARGET_IDENTITY_ROLE_ATTRIBUTE:=ansibleTargets}"
+: "${ANSIBLE_CONTROLLER_IDENTITY_ROLE_ATTRIBUTE:=ansibleControllers}"
 
 ANSIBLE_TARGET_DISCOVERY_V1_SCHEMA=$(cat <<'EOF'
 {
@@ -161,14 +161,14 @@ ziti edge create service \
 ziti edge create service-policy \
 	"${ANSIBLE_SERVICE_NAME}-bind" \
 	"Bind" \
-	--identity-roles "$ANSIBLE_TARGET_IDENTITY_ROLE_ATTRIBUTE" \
+	--identity-roles "#$ANSIBLE_TARGET_IDENTITY_ROLE_ATTRIBUTE" \
 	--service-roles "#$ANSIBLE_SERVICE_ROLE_ATTRIBUTE" \
 	--semantic "AllOf"
 # 6. Define ansible-ssh-dial service-policy:
 ziti edge create service-policy \
 	"${ANSIBLE_SERVICE_NAME}-dial" \
 	"Dial" \
-	--identity-roles "$ANSIBLE_CONTROLLER_IDENTITY_ROLE_ATTRIBUTE" \
+	--identity-roles "#$ANSIBLE_CONTROLLER_IDENTITY_ROLE_ATTRIBUTE" \
 	--service-roles "#$ANSIBLE_SERVICE_ROLE_ATTRIBUTE" \
 	--semantic "AllOf"
 ```
