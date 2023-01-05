@@ -1,7 +1,7 @@
 Overview:
 =========
 
-The `community.openziti.connect_autodiscover.py` dynamic inventory plugin relies
+The `community.openziti.connect_autodiscovery.py` dynamic inventory plugin relies
 on a specific set of OpenZiti constructs, objects, and conventions to function
 correctly. There is some initial setup overhead involved when using this
 integration, and we outline here what is needed end-to-end that makes it all work.
@@ -29,16 +29,16 @@ Needed Conventions:
 * Identities, assigned to Ansible controller users (generally, sysadmins),
   must have `Dial` permissions to the Openziti service. This is 
   accomplished through a `service-policy` in OpenZiti.
-* The `comunity.openziti.connect_autodiscover` plugin should be *last*
+* The `comunity.openziti.connect_autodiscovery` plugin should be *last*
   in the list of `enabled_plugins` in the `[inventory]` section of the
   `ansible.cfg`
-* The magic string `openziti_connection_autodiscover` must be in the 
+* The magic string `openziti_connection_autodiscovery` must be in the 
   list of `inventory` sources defined in the `[defaults]` section
   of the `ansible.cfg`
 * The plugin option `ziti_identities` must be satisfied with
   at least 1 ziti identity on the Ansible controller, which
   is used to discover the list of inventory targets.
-  See: `ansible-doc -t inventory community.openziti.connection_autodiscover`
+  See: `ansible-doc -t inventory community.openziti.connection_autodiscovery`
   for details.
 
 Needed Object Definitions:
@@ -91,12 +91,12 @@ Sample `ansible.cfg` snippet:
 
 ```ini
 [defaults]
-inventory = ./hosts.yaml, openziti_connection_autodiscover
+inventory = ./hosts.yaml, openziti_connection_autodiscovery
 
 ...
 
 [inventory]
-enable_plugins = host_list, script, auto, yaml, ini, toml, community.openziti.connection_autodiscover
+enable_plugins = host_list, script, auto, yaml, ini, toml, community.openziti.connection_autodiscovery
 
 ...
 
@@ -119,7 +119,7 @@ Additional Information (Advanced):
 
 This section is meant to give an account of the inner workings of this integration. It involves certain "advanced" topics in OpenZiti and Ansible. We describe the high level functionality of the integration, not the topics themselves.
 
-The `connect_autodiscover.py` is loaded when the magic string `openziti_connection_autodiscover` is received by the `BaseInventoryPlugin.verify_file()` function implemented in our plugin class. 
+The `connect_autodiscovery.py` is loaded when the magic string `openziti_connection_autodiscovery` is received by the `BaseInventoryPlugin.verify_file()` function implemented in our plugin class. 
 
 The plugin reads Ansible options to determine which ziti identities to read for the purposes of target discovery. Each identity is then used by the OpenAPI generated python module to communicate with the OpenZiti Edge API. The plugin uses a scoped session to identity services an identity has permission to `Dial`, which also have a `config` assigned to them of type `ansible-target-discovery.v1`. For these services, a dictionary is created for each `identity` that `Binds` the service. This dictionary yields information to each of the `community.openziti.*` connection plugins as follows:
 
